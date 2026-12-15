@@ -135,7 +135,7 @@ function BorrarEtiquetasHandle() {
     };
 }
 
-// Manejador del submit al editar (necesita el gasto, por eso es un objeto)
+
 function SubmitEditarHandle() {
     this.handleEvent = function (event) {
         event.preventDefault();
@@ -155,18 +155,15 @@ function EditarHandleFormulario() {
         let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
         var formulario = plantillaFormulario.querySelector("form");
 
-        // Rellenar con los datos del gasto
         formulario.elements.descripcion.value = this.gasto.descripcion;
         formulario.elements.valor.value = this.gasto.valor;
         formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
         formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
 
-        // submit: objeto manejador con el gasto
         let submit = new SubmitEditarHandle();
         submit.gasto = this.gasto;
         formulario.addEventListener("submit", submit);
 
-        // cancelar: mismo constructor que en nuevoGastoWebFormulario
         let botonEditarFormulario = event.currentTarget;
         let cancelar = new CancelarFormularioHandle();
         cancelar.formulario = formulario;
@@ -174,7 +171,7 @@ function EditarHandleFormulario() {
         formulario.querySelector("button.cancelar").addEventListener("click", cancelar);
 
         botonEditarFormulario.setAttribute("disabled", "");
-        document.getElementById("controlesprincipales").append(plantillaFormulario);
+        botonEditarFormulario.parentNode.append(plantillaFormulario);
     };
 }
 
