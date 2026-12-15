@@ -135,6 +135,50 @@ function BorrarEtiquetasHandle() {
     };
 }
 
+// Manejador del submit al editar (necesita el gasto, por eso es un objeto)
+function SubmitEditarHandle() {
+    this.handleEvent = function (event) {
+        event.preventDefault();
+        let form = event.currentTarget;
+
+        this.gasto.actualizarDescripcion(form.elements.descripcion.value);
+        this.gasto.actualizarValor(parseFloat(form.elements.valor.value));
+        this.gasto.actualizarFecha(form.elements.fecha.value);
+        this.gasto.anyadirEtiquetas(...form.elements.etiquetas.value.split(","));
+
+        repintar();
+    };
+}
+
+function EditarHandleFormulario() {
+    this.handleEvent = function (event) {
+        let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+        var formulario = plantillaFormulario.querySelector("form");
+
+        // Rellenar con los datos del gasto
+        formulario.elements.descripcion.value = this.gasto.descripcion;
+        formulario.elements.valor.value = this.gasto.valor;
+        formulario.elements.fecha.value = new Date(this.gasto.fecha).toISOString().slice(0, 10);
+        formulario.elements.etiquetas.value = this.gasto.etiquetas.join(",");
+
+        // submit: objeto manejador con el gasto
+        let submit = new SubmitEditarHandle();
+        submit.gasto = this.gasto;
+        formulario.addEventListener("submit", submit);
+
+        // cancelar: mismo constructor que en nuevoGastoWebFormulario
+        let botonEditarFormulario = event.currentTarget;
+        let cancelar = new CancelarFormularioHandle();
+        cancelar.formulario = formulario;
+        cancelar.boton = botonEditarFormulario;
+        formulario.querySelector("button.cancelar").addEventListener("click", cancelar);
+
+        botonEditarFormulario.setAttribute("disabled", "");
+        document.getElementById("controlesprincipales").append(plantillaFormulario);
+    };
+}
+
+
 function mostrarGastoWeb(idElemento, gasto){
     let divGasto = document.createElement("div")
     divGasto.className = "gasto"
@@ -193,6 +237,16 @@ function mostrarGastoWeb(idElemento, gasto){
     borrar.gasto = gasto;
     botonBorrar.addEventListener("click", borrar);
     divGasto.append(botonBorrar);
+
+        let botonEditarFormulario = document.createElement("button");
+    botonEditarFormulario.type = "button";
+    botonEditarFormulario.className = "gasto-editar-formulario";
+    botonEditarFormulario.textContent = "Editar (formulario)";
+
+    let editarFormulario = new EditarHandleFormulario();
+    editarFormulario.gasto = gasto;
+    botonEditarFormulario.addEventListener("click", editarFormulario);
+    divGasto.append(botonEditarFormulario);
 
     let elemento = document.getElementById(idElemento)
     elemento.append(divGasto)
