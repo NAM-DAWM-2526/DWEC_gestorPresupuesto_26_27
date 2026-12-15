@@ -56,6 +56,49 @@ function nuevoGastoWeb(){
 let botonAnyadir = document.getElementById("anyadirgasto");
 botonAnyadir.addEventListener("click", nuevoGastoWeb);
 
+function CancelarFormularioHandle() {
+    this.handleEvent = function () {
+        this.formulario.remove();
+        this.boton.removeAttribute("disabled");
+    };
+}
+
+function enviarGastoFormulario(event) {
+    event.preventDefault();
+    let form = event.currentTarget;
+
+    let descripcion = form.elements.descripcion.value;
+    let valor = parseFloat(form.elements.valor.value);
+    let fecha = form.elements.fecha.value;
+    let etiquetas = form.elements.etiquetas.value.split(",");
+
+    let gasto = new gestionPresupuesto.CrearGasto(descripcion, valor, fecha, ...etiquetas);
+    gestionPresupuesto.anyadirGasto(gasto);
+
+    repintar();
+
+    document.getElementById("anyadirgasto-formulario").removeAttribute("disabled");
+}
+
+function nuevoGastoWebFormulario(event) {
+    let plantillaFormulario = document.getElementById("formulario-template").content.cloneNode(true);
+    var formulario = plantillaFormulario.querySelector("form");
+
+    formulario.addEventListener("submit", enviarGastoFormulario);
+
+    let botonAnyadirFormulario = event.currentTarget;
+    let cancelar = new CancelarFormularioHandle();
+    cancelar.formulario = formulario;
+    cancelar.boton = botonAnyadirFormulario;
+    formulario.querySelector("button.cancelar").addEventListener("click", cancelar);
+
+    botonAnyadirFormulario.setAttribute("disabled", "");
+    document.getElementById("controlesprincipales").append(plantillaFormulario);
+}
+
+let botonAnyadirFormulario = document.getElementById("anyadirgasto-formulario");
+botonAnyadirFormulario.addEventListener("click", nuevoGastoWebFormulario);
+
 function EditarHandle() {
     this.handleEvent = function () {
         let descripcion = prompt("Introduce la nueva descripcion: ", this.gasto.descripcion);
